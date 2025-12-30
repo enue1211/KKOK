@@ -11,15 +11,19 @@ interface AnswerHistoryEntry {
 
 interface GameOverScreenProps {
   score: number;
-  onRestartGame: () => void;
+  onRestartGame: () => void; // Now refers to a general "back to start" or "back to dict home"
   gameState: GameState;
-  answerHistory: AnswerHistoryEntry[]; // New prop for answer history
+  answerHistory: AnswerHistoryEntry[];
+  incorrectQuestions: QuizQuestion[];
+  onPracticeIncorrect: () => void;
 }
 
-const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestartGame, gameState, answerHistory }) => {
+const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestartGame, gameState, answerHistory, incorrectQuestions, onPracticeIncorrect }) => {
   const isCompleted = gameState === GameState.COMPLETED;
   const title = isCompleted ? '✨ 모든 문제 완료! ✨' : '😭 게임 오버 😭';
   const message = isCompleted ? '수고하셨습니다!' : '하트를 모두 소진했습니다.';
+
+  const hasIncorrectAnswers = incorrectQuestions.length > 0;
 
   return (
     <div className="flex flex-col items-center justify-center h-full text-center p-4 animate-fade-in-up w-full max-w-2xl mx-auto">
@@ -34,7 +38,7 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestartGame, g
       </div>
       
       {answerHistory.length > 0 && (
-        <div className="w-full mt-8 bg-white p-6 rounded-xl shadow-lg text-left overflow-y-auto max-h-[60vh]">
+        <div className="w-full mt-8 bg-white p-6 rounded-xl shadow-lg text-left overflow-y-auto max-h-[60vh] scrollbar-thin scrollbar-thumb-indigo-300 scrollbar-track-indigo-100">
           <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-6 text-center font-korean border-b-2 pb-4 border-indigo-200">
             퀴즈 결과 요약
           </h2>
@@ -89,8 +93,13 @@ const GameOverScreen: React.FC<GameOverScreenProps> = ({ score, onRestartGame, g
         </div>
       )}
 
-      <Button onClick={onRestartGame} className="mt-8 animate-pulse">
-        다시 시작
+      {hasIncorrectAnswers && (
+        <Button onClick={onPracticeIncorrect} className="mt-8 bg-purple-600 hover:bg-purple-700 animate-pulse">
+          오답 다시 풀기
+        </Button>
+      )}
+      <Button onClick={onRestartGame} className={`mt-4 ${hasIncorrectAnswers ? '' : 'mt-8'} animate-pulse`}>
+        시작 화면으로
       </Button>
     </div>
   );
